@@ -118,6 +118,8 @@ installs and ongoing operations on Docker over SSH and Kubernetes. Third-party a
 
 ## Verification
 
+- Merge gate `linux` requires every application CI job in `.github/workflows/ci.yml` to succeed on pull requests and merge-queue candidates.
+
 - Scorecard (`.github/workflows/scorecard.yml`) publishes public supply-chain security results on default-branch pushes, weekly and after branch-protection changes. Keep publishing restricted to the default branch, action pins immutable, checkout credentials disabled and OIDC/code-scanning writes scoped to the analysis job. README’s live Scorecard badge needs a successful published run.
 
 - `shellcheck -x kyqs-ai bin/* test/*.sh`

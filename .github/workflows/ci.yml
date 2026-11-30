@@ -18,7 +18,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  linux:
+  linux-tests:
+    name: Linux tests
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -33,7 +34,7 @@ jobs:
   macos:
     # The launcher runs on operator workstations: bash 3.2 and BSD tools.
     # After linux, which runs the same unit tests: a broken change never takes a macOS runner.
-    needs: linux
+    needs: linux-tests
     if: github.event.pull_request.draft != true
     runs-on: macos-latest
     timeout-minutes: 10
@@ -81,3 +82,14 @@ jobs:
           echo "3f8fdec3ba7d8a63ad8d1eb88e172137b33789c79f7c867360b26365ec463ea6  $RUNNER_TEMP/kyquickstart" | sha256sum -c
           chmod +x "$RUNNER_TEMP/kyquickstart"
       - run: KYQS_STRONG_KUBE_TLS=1 KYQS_TEST_KYQUICKSTART=$RUNNER_TEMP/kyquickstart test/kube.sh
+
+  linux:
+    name: linux
+    needs: [linux-tests, macos, kube-tls, kube]
+    if: (always()) && github.event.pull_request.draft != true
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every CI job to succeed
+        run: test "${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}" = true
