@@ -427,13 +427,14 @@ For every installed app:
   users only, admin role for the admin identity and user role for the everyday identity.
   Move the client secret to the app server by pipe.
 - **Launcher link** for every client: once its setup is applied, run `apply-setup --file
-  /data/installer/<uuid>/setup.json --launch-url <client ID>=<the app's https URL>` (KyIdentity
+  /data/installer/<uuid>/setup.json --launch-url <client ID>=https://<app host>/` (KyIdentity
   capability `client-launch-urls`). Without it, KyIdentity's launcher shows no card link for
   an app whose host is outside the issuer's registrable domain, and otherwise guesses from the
   first redirect URI. It prints `{"schema":"kyidentity.launch-url/1","client":"<id>","status":
-  "set"|"unchanged"}`; record each status in `state.md`. If the installed KyIdentity does not
-  list capability `client-launch-urls`, skip this step, record the gap in `feedback.md`, and
-  record the launch-URL check below as `fail` with that reason.
+  "set"|"unchanged"}`; record each status in `state.md`. `<app host>` is the app's hostname
+  from the plan, the same for each of its clients. If the installed KyIdentity does not list
+  capability `client-launch-urls`, skip this step, record the gap in `feedback.md`, and run
+  `bin/progress verify <App> fail "no client-launch-urls"`.
 - **Directory sync** where the app supports it (SCIM or KyIdentity's suite webhook), so
   disabling a user in KyIdentity reaches the app.
 - **Backups**: after the ceremony, pair each Ky product with KyRecovery
