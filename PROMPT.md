@@ -430,7 +430,10 @@ For every installed app:
   /data/installer/<uuid>/setup.json --launch-url <client ID>=<the app's https URL>` (KyIdentity
   capability `client-launch-urls`). Without it, KyIdentity's launcher shows no card link for
   an app whose host is outside the issuer's registrable domain, and otherwise guesses from the
-  first redirect URI.
+  first redirect URI. It prints `{"schema":"kyidentity.launch-url/1","client":"<id>","status":
+  "set"|"unchanged"}`; record each status in `state.md`. If the installed KyIdentity does not
+  list capability `client-launch-urls`, skip this step, record the gap in `feedback.md`, and
+  record the launch-URL check below as `fail` with that reason.
 - **Directory sync** where the app supports it (SCIM or KyIdentity's suite webhook), so
   disabling a user in KyIdentity reaches the app.
 - **Backups**: after the ceremony, pair each Ky product with KyRecovery
@@ -448,7 +451,8 @@ For every installed app:
 Automated checks (record each with `bin/progress verify <App> ok|fail`): container healthy;
 `https://` health URL answers; OIDC discovery reachable from inside the app's container; the
 app's login redirects to KyIdentity with the right `redirect_uri`; each client's launch URL
-reported `set` or `unchanged`; backups delivered; every
+status in `state.md` is `set` or `unchanged` (rerun the `--launch-url` command to recheck; it is
+idempotent); backups delivered; every
 image pinned by digest, including companion containers such as databases, Redis and Matrix
 services. `docker compose config --images` per app must show `@sha256:` for each image. Then
 check what runs; `docker ps` shows only the tag even when compose pins `tag@sha256`, so
